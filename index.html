@@ -136,24 +136,22 @@
     content:"";position:absolute;inset:24px 18px 8px;border-radius:18px;
     border:1px solid rgba(232,196,122,.5);pointer-events:none;
   }
-  /* 脚下柔光：常驻呼吸，悬停/点击时柔和增强 */
+  /* 脚下柔光：亮度只由透明度驱动，点亮与恢复都能平滑过渡 */
   .aura{
     position:absolute;left:50%;bottom:44px;width:min(86%,420px);height:88px;
     transform:translateX(-50%);pointer-events:none;
-    background:radial-gradient(ellipse at center,rgba(255,226,168,.2),transparent 72%);
-    opacity:.4;transition:opacity .7s var(--ease),transform .7s var(--ease),background .7s var(--ease);
+    background:radial-gradient(ellipse at center,rgba(255,226,168,.44),transparent 72%);
+    opacity:.32;transition:opacity 1.2s var(--ease),transform 1.2s var(--ease);
   }
   #slot-momonga .aura{
-    background:radial-gradient(ellipse at center,rgba(176,226,232,.18),transparent 72%);
+    background:radial-gradient(ellipse at center,rgba(190,234,240,.38),transparent 72%);
   }
-  .slot:hover .aura,.slot:focus-visible .aura{opacity:1;transform:translateX(-50%) scale(1.06)}
-  .slot.on .aura{
-    opacity:1;transform:translateX(-50%) scale(1.16);
-    background:radial-gradient(ellipse at center,rgba(255,226,168,.46),transparent 72%);
-  }
-  #slot-momonga.on .aura{
-    background:radial-gradient(ellipse at center,rgba(190,234,240,.4),transparent 72%);
-  }
+  .slot:hover .aura,.slot:focus-visible .aura{opacity:.75;transform:translateX(-50%) scale(1.06)}
+  .slot.on .aura{opacity:1;transform:translateX(-50%) scale(1.14)}
+  /* 恢复阶段拉长过渡，让夜色慢慢暗回去 */
+  body.restoring .warmth-layer,
+  body.restoring .warmth-page,
+  body.restoring .aura{transition-duration:5.5s}
   .slot.lit .aura{animation:auraPulse .9s var(--ease)}
   @keyframes auraPulse{
     0%{opacity:.5;transform:translateX(-50%) scale(1)}
@@ -369,12 +367,14 @@
   const warmthPage = document.querySelector(".warmth-page");
   const sparks = [];
   const touchedTrees = new Set();
-  let nightLit = false;
+  let nightLit = false, restoreTimer = 0, resetTimer = 0;
+  // 手机端星火更小更柔，避免小屏上过亮抢戏
+  let sparkScale = innerWidth <= 680 ? .56 : 1;
   function addSpark(x, y, delay = 0){
     sparks.push({
-      x, y, r:2 + Math.random() * 1.6,
-      vy:.24 + Math.random() * .3,
-      life:-delay, max:110 + Math.random() * 60,
+      x, y, r:(2 + Math.random() * 1.6) * sparkScale,
+      vy:(.24 + Math.random() * .3) * sparkScale,
+      life:-delay, max:(110 + Math.random() * 60) * (sparkScale < 1 ? .85 : 1),
       sw:Math.random() * Math.PI * 2
     });
   }
@@ -388,9 +388,18 @@
                stagger ? Math.floor(Math.random() * stagger) : 0);
     }
   }
+  function resetNight(){
+    clearTimeout(restoreTimer); clearTimeout(resetTimer);
+    document.body.classList.remove("restoring");
+    warmthLayer.style.opacity = "0";
+    warmthPage.classList.remove("on");
+    document.querySelectorAll(".slot.on").forEach(s => s.classList.remove("on"));
+    touchedTrees.clear(); nightLit = false;
+  }
   function dismissHint(){ hintEl.classList.add("gone"); }
   function touchTree(slot){
     dismissHint();
+    if (document.body.classList.contains("restoring")) resetNight();
     slot.classList.add("on");
     touchedTrees.add(slot.id);
     if (!reduce) sparkOverTree(slot, 6, 14);
@@ -406,6 +415,17 @@
                    Math.floor(Math.random() * 40));
         }
       }
+      // 先留亮一会儿，再用 5.5s 慢慢退回暗夜
+      restoreTimer = setTimeout(() => {
+        document.body.classList.add("restoring");
+        warmthLayer.style.opacity = "0";
+        warmthPage.classList.remove("on");
+        document.querySelectorAll(".slot.on").forEach(s => s.classList.remove("on"));
+        resetTimer = setTimeout(() => {
+          document.body.classList.remove("restoring");
+          touchedTrees.clear(); nightLit = false;
+        }, 5600);
+      }, 2600);
     }
   }
   function drawSparks(t, dt){
@@ -413,6 +433,7 @@
     ctx.clearRect(0, 0, innerWidth, innerHeight);
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
+    const gain = sparkScale < 1 ? .52 : 1;
     for (let i = sparks.length - 1; i >= 0; i--){
       const s = sparks[i];
       s.life += dt;
@@ -422,8 +443,8 @@
       const p = s.life / s.max;
       if (p >= 1){ sparks.splice(i, 1); continue; }
       // 亮得快、退得慢，主体阶段保持高亮
-      const a = Math.min(p * 7, 1) * Math.pow(1 - p, 1.25);
-      const halo = s.r * 8;
+      const a = Math.min(p * 7, 1) * Math.pow(1 - p, 1.25) * gain;
+      const halo = s.r * (sparkScale < 1 ? 6 : 8);
       const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, halo);
       g.addColorStop(0, "rgba(255,244,206," + (a * .7).toFixed(3) + ")");
       g.addColorStop(.25, "rgba(255,206,126," + (a * .24).toFixed(3) + ")");
@@ -455,6 +476,7 @@
   let px = 0, py = 0, tx = 0, ty = 0, raf = 0, last = 0, elapsed = 0;
   function resize(){
     far.resize(); near.resize();
+    sparkScale = innerWidth <= 680 ? .56 : 1;
     const dpr = Math.min(devicePixelRatio || 1, 2);
     sparkCanvas.width = Math.round(innerWidth * dpr);
     sparkCanvas.height = Math.round(innerHeight * dpr);
