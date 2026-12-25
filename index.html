@@ -207,7 +207,7 @@
   /* 最后一句收尾文案：等雪夜彻底点亮后再缓缓淡入，熄灭时一同隐去 */
   .letter{
     max-width:800px;margin:0 auto;padding:0 14px;text-align:center;
-    opacity:0;transition:opacity 1.2s var(--ease);
+    opacity:0;transition:opacity .55s var(--ease);
   }
   .letter.show{opacity:1}
   body.restoring .letter{transition-duration:2.4s}
@@ -481,9 +481,9 @@
                    Math.floor(Math.random() * 40));
         }
       }
-      // 暖光 1.4s 过渡到位（彻底点亮）后，最后一句文案才缓缓淡入
-      letterTimer = setTimeout(() => letterEl.classList.add("show"), 1400);
-      // 先留亮一会儿，再用 5.5s 慢慢退回暗夜
+      // 暖光接近满亮时，最后一句文案快速淡入
+      letterTimer = setTimeout(() => letterEl.classList.add("show"), 1000);
+      // 留亮更久让句子多停一会儿，再用 5.5s 慢慢退回暗夜
       restoreTimer = setTimeout(() => {
         document.body.classList.add("restoring");
         warmthLayer.style.opacity = "0";
@@ -494,7 +494,7 @@
           document.body.classList.remove("restoring");
           touchedTrees.clear(); nightLit = false;
         }, 5600);
-      }, 2600);
+      }, 5600);
     }
   }
   function drawSparks(t, dt){
