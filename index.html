@@ -51,26 +51,26 @@
   #sparks{position:fixed;inset:0;z-index:5;pointer-events:none}
   .page{position:relative;width:min(1060px,100%)}
 
-  /* 分层入场：只做透明度与 10px 上浮，分别打散到各元素 */
-  /* 起点保持可见：即便动画被系统暂停或降级，内容也不会隐身 */
-  @keyframes appear{from{opacity:.92;transform:translateY(8px)}to{opacity:1;transform:none}}
-  @keyframes appearCenter{from{opacity:.92;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
   .head{position:relative;z-index:6;text-align:center;margin-bottom:30px}
   .eyebrow{
     display:inline-flex;align-items:center;gap:12px;
     font-size:11px;letter-spacing:.34em;color:var(--gold);font-weight:600;
-    animation:appear .7s var(--ease) .06s backwards;
   }
   .eyebrow::before,.eyebrow::after{
     content:"";width:34px;height:1px;
     background:linear-gradient(90deg,transparent,var(--gold-dim));
   }
   .eyebrow::after{transform:rotate(180deg)}
+  .lead{
+    margin:14px 0 0;
+    font-family:"Songti SC","STSong",Georgia,serif;
+    font-size:clamp(14px,1.8vw,17px);letter-spacing:.14em;
+    color:rgba(255,246,230,.78);
+  }
   h1{
     font-family:"Songti SC","STSong",Georgia,serif;
     font-size:clamp(38px,5.6vw,72px);font-weight:700;letter-spacing:.04em;
-    margin:16px 0 10px;color:var(--cream);
-    animation:appear .8s var(--ease) .14s backwards;
+    margin:8px 0 10px;color:var(--cream);
   }
 
   /* 双树舞台：单层细金边 + 顶部高光，不做双层描边 */
@@ -83,7 +83,6 @@
       linear-gradient(180deg,#05141a 0%,#0a2329 62%,#103534 100%);
     border:1px solid rgba(232,196,122,.2);
     box-shadow:0 24px 60px rgba(0,0,0,.24),0 1px 0 rgba(255,255,255,.05) inset;
-    animation:appear .9s var(--ease) .12s backwards;
   }
   .scene::before{
     content:"";position:absolute;left:0;right:0;bottom:0;height:140px;pointer-events:none;
@@ -129,9 +128,7 @@
     position:relative;min-height:0;cursor:pointer;
     display:flex;align-items:flex-end;justify-content:center;
     outline:none;-webkit-tap-highlight-color:transparent;
-    animation:appear .8s var(--ease) .24s backwards;
   }
-  .slot:nth-child(2){animation-delay:.32s}
   .slot:focus-visible::before{
     content:"";position:absolute;inset:24px 18px 8px;border-radius:18px;
     border:1px solid rgba(232,196,122,.5);pointer-events:none;
@@ -182,12 +179,10 @@
     font-family:"Songti SC","STSong",Georgia,serif;
     font-size:13px;letter-spacing:.12em;color:rgba(232,196,122,.88);
     white-space:nowrap;pointer-events:none;
-    animation:appearCenter .7s var(--ease) .42s backwards;
   }
-  #slot-frog .caption{animation-delay:.5s}
   /* 点击后弹出的台词：磨砂玻璃 + 细金描边，轻淡入 */
   .bubble{
-    position:absolute;left:50%;transform:translate(-50%,6px);
+    position:absolute;left:50%;transform:translate(-50%,0);
     padding:9px 22px;border-radius:999px;
     background:rgba(255,248,235,.09);
     -webkit-backdrop-filter:blur(16px) saturate(120%);
@@ -197,16 +192,15 @@
     font-family:"Songti SC","STSong",Georgia,serif;
     font-size:14px;font-weight:400;letter-spacing:.1em;
     box-shadow:0 8px 24px rgba(0,0,0,.14);
-    opacity:0;transition:opacity .32s ease,transform .32s var(--ease);
+    opacity:0;transition:opacity .45s ease;
     pointer-events:none;white-space:nowrap;
   }
-  .bubble.show{opacity:1;transform:translate(-50%,0)}
+  .bubble.show{opacity:1}
   #slot-momonga .bubble{top:44px}
   #slot-frog .bubble{top:62px}
 
   .letter{
     max-width:800px;margin:0 auto;padding:0 14px;text-align:center;
-    animation:appear .8s var(--ease) .34s backwards;
   }
   .letter::before{
     content:"";display:block;width:40px;height:1px;margin:38px auto 28px;
@@ -220,7 +214,6 @@
   .foot{
     margin-top:56px;text-align:center;font-size:11px;letter-spacing:.18em;
     color:rgba(232,223,208,.34);
-    animation:appear .8s var(--ease) .44s backwards;
   }
 
   /* 手机端：保留暗夜雪夜，一屏放完；白色顶栏经雪雾渐隐自然接入夜色 */
@@ -230,14 +223,20 @@
       padding:0;display:flex;align-items:center;justify-content:center;
       background:linear-gradient(180deg,#06161c 0%,#071a20 52%,#0c292b 100%);
     }
-    /* 顶部白 → 雪雾 → 夜色：起始纯白与强制白顶栏同色，向下渐隐 */
+    /* 顶栏的白化作夜空顶部漫开的光：短白边吸收硬切 + 中央柔光向下散开，两侧先回暗 */
     .top-blend{
-      display:block;position:fixed;top:0;left:0;right:0;height:96px;z-index:2;pointer-events:none;
-      background:linear-gradient(180deg,
-        #ffffff 0%,
-        rgba(255,255,255,.94) 20%,
-        rgba(209,229,228,.42) 48%,
-        rgba(6,22,28,0) 100%);
+      display:block;position:fixed;top:0;left:0;right:0;height:160px;z-index:2;pointer-events:none;
+      background:
+        linear-gradient(180deg,
+          rgba(255,255,255,1) 0,
+          rgba(255,255,255,.84) 8px,
+          rgba(255,255,255,.3) 20px,
+          rgba(255,255,255,0) 34px),
+        radial-gradient(ellipse 100% 92px at 50% -18px,
+          rgba(255,255,255,.6) 0%,
+          rgba(255,255,255,.26) 42%,
+          rgba(255,255,255,.04) 74%,
+          rgba(255,255,255,0) 100%);
     }
     /* 去掉两侧椭圆漫射，只留顶部一缕极淡暖雾，避免黄绿浑浊 */
     body::before{
@@ -248,13 +247,14 @@
       background:radial-gradient(480px 340px at 50% 28%,rgba(255,210,144,.12),transparent 74%);
     }
     .page{
-      height:100svh;width:100%;padding:66px 14px 10px;
+      height:100svh;width:100%;padding:60px 14px 10px;
       display:flex;flex-direction:column;justify-content:center;
     }
-    .head{margin-bottom:10px;flex:0 0 auto}
+    .head{margin-bottom:8px;flex:0 0 auto}
     .eyebrow{font-size:9px;letter-spacing:.24em}
     .eyebrow::before,.eyebrow::after{width:18px}
-    h1{font-size:clamp(28px,8vw,38px);margin:8px 0 0}
+    .lead{margin:8px 0 0;font-size:12px;letter-spacing:.12em}
+    h1{font-size:clamp(26px,7.6vw,36px);margin:4px 0 0}
     .scene{
       flex:1 1 auto;height:auto;min-height:0;border-radius:18px;
       background:linear-gradient(180deg,#05141a 0%,#092026 62%,#0d2c2c 100%);
@@ -266,7 +266,7 @@
     .warmth-layer{
       background:radial-gradient(340px 280px at 50% 38%,rgba(255,216,152,.28),transparent 72%);
     }
-    .trees{inset:0 0 44px 0;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);row-gap:22px}
+    .trees{inset:0 0 44px 0;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);row-gap:18px}
     .slot img{height:84%;max-width:86%}
     .slot:nth-child(2) img{height:83%}
     /* 脚下柔光收小收淡，只在点亮时出现，不做常驻大椭圆光斑 */
@@ -284,9 +284,9 @@
     .hint::before,.hint::after{width:14px}
     .slot:focus-visible::before{inset:8px 12px 4px;border-radius:14px}
     .letter{flex:0 0 auto}
-    .letter::before{margin:14px auto 8px}
+    .letter::before{margin:10px auto 6px}
     .letter p{font-size:15px;line-height:1.8}
-    .foot{flex:0 0 auto;margin-top:12px;font-size:10px}
+    .foot{flex:0 0 auto;margin-top:8px;font-size:10px}
   }
   @media(prefers-reduced-motion:reduce){
     *,*::before,*::after{animation:none!important;transition:none!important}
@@ -302,6 +302,7 @@
 <main class="page">
   <header class="head">
     <div class="eyebrow">Merry Christmas</div>
+    <div class="lead">送你两棵圣诞树</div>
     <h1>圣诞快乐</h1>
     <div class="hint" id="hint">点一点看看</div>
   </header>
