@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#081d24">
+<meta name="theme-color" content="#faf8f3">
 <title>圣诞快乐</title>
 <style>
   :root{
@@ -103,14 +103,13 @@
     opacity:0;transition:opacity 1.4s var(--ease);
   }
   #snow-scene{position:absolute;inset:0;z-index:3;pointer-events:none}
-  /* 轻提示：舞台顶部居中，初次点击后淡出 */
+  /* 轻提示：标题下方，与页眉同排；两棵树都点过、雪夜点亮后缓缓淡出 */
   .hint{
-    position:absolute;top:26px;left:50%;transform:translateX(-50%);z-index:4;
+    position:relative;width:fit-content;height:18px;margin:8px auto 0;
     font-family:"Songti SC","STSong",Georgia,serif;
-    font-size:12px;letter-spacing:.22em;color:var(--gold);
-    white-space:nowrap;pointer-events:none;
-    animation:hintBreath 3.2s ease-in-out infinite;
-    transition:opacity .6s var(--ease);
+    font-size:12px;line-height:18px;letter-spacing:.22em;color:var(--gold);
+    opacity:.82;white-space:nowrap;pointer-events:none;
+    transition:opacity 1.2s var(--ease);
   }
   .hint::before,.hint::after{
     content:"";position:absolute;top:50%;width:22px;height:1px;
@@ -118,8 +117,7 @@
   }
   .hint::before{right:calc(100% + 12px)}
   .hint::after{left:calc(100% + 12px);transform:rotate(180deg)}
-  .hint.gone{opacity:0;animation:none}
-  @keyframes hintBreath{0%,100%{opacity:.6}50%{opacity:.95}}
+  .hint.gone{opacity:0}
 
   .trees{
     position:absolute;inset:0 0 52px 0;display:grid;
@@ -178,7 +176,7 @@
 
   /* 常驻文案：各自树脚边的雪地上 */
   .caption{
-    position:absolute;bottom:-40px;left:50%;transform:translateX(-50%);
+    position:absolute;bottom:-32px;left:50%;transform:translateX(-50%);
     font-family:"Songti SC","STSong",Georgia,serif;
     font-size:13px;letter-spacing:.12em;color:rgba(232,196,122,.88);
     white-space:nowrap;pointer-events:none;
@@ -223,33 +221,57 @@
     animation:appear .8s var(--ease) .44s backwards;
   }
 
-  /* 手机端：一屏放完，不滚动 */
+  /* 手机端：暖白信笺配色 + 一屏放完，与白色浏览器顶栏自然衔接 */
   @media(max-width:680px){
+    :root{
+      --cream:#1e3a36; --gold:#b48a4c; --gold-dim:rgba(180,138,76,.34);
+    }
     html,body{height:100%;overflow:hidden}
-    body{padding:0;display:flex;align-items:center;justify-content:center}
+    body{
+      padding:0;display:flex;align-items:center;justify-content:center;
+      background:#faf8f3;
+    }
+    body::before{background:none}
+    body::after{opacity:.016}
+    .warmth-page{display:none}
     .page{
-      height:100svh;width:100%;padding:12px 12px 10px;
+      height:100svh;width:100%;padding:12px 14px 10px;
       display:flex;flex-direction:column;justify-content:center;
     }
     .head{margin-bottom:10px;flex:0 0 auto}
     .eyebrow{font-size:9px;letter-spacing:.24em}
     .eyebrow::before,.eyebrow::after{width:18px}
     h1{font-size:clamp(28px,8vw,38px);margin:8px 0 0}
-    .scene{flex:1 1 auto;height:auto;min-height:0;border-radius:18px}
+    .scene{
+      flex:1 1 auto;height:auto;min-height:0;border-radius:18px;
+      background:#fffdf8;
+      border:1px solid rgba(180,138,76,.2);
+      box-shadow:0 8px 26px rgba(30,58,54,.045);
+    }
+    .scene::before{background:linear-gradient(180deg,rgba(255,253,248,0),rgba(228,238,234,.42))}
+    .scene::after{background:linear-gradient(90deg,transparent,rgba(180,138,76,.22),transparent)}
+    .warmth-layer{
+      background:radial-gradient(480px 380px at 50% 42%,rgba(255,214,146,.22),transparent 72%);
+    }
     .trees{inset:0 0 44px 0;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);row-gap:22px}
-    .slot img{height:84%;max-width:86%}
+    .slot img{height:84%;max-width:86%;filter:drop-shadow(0 8px 14px rgba(30,58,54,.09))}
     .slot:nth-child(2) img{height:83%}
-    .aura{bottom:26px;height:60px}
-    .caption{bottom:-18px;font-size:11px;letter-spacing:.08em}
-    .bubble{font-size:12px;padding:6px 14px}
+    .aura{display:none}
+    .caption{bottom:-18px;font-size:11px;letter-spacing:.08em;color:#8c6d3f}
+    .bubble{
+      font-size:12px;padding:6px 14px;color:#1e3a36;
+      background:rgba(255,253,248,.94);
+      border-color:rgba(180,138,76,.36);
+      box-shadow:0 6px 20px rgba(30,58,54,.08);
+    }
     #slot-momonga .bubble,#slot-frog .bubble{top:0}
-    .hint{top:12px;font-size:11px;letter-spacing:.16em}
+    .hint{font-size:11px;letter-spacing:.16em;margin-top:6px}
     .hint::before,.hint::after{width:14px}
     .slot:focus-visible::before{inset:8px 12px 4px;border-radius:14px}
     .letter{flex:0 0 auto}
     .letter::before{margin:14px auto 8px}
-    .letter p{font-size:15px;line-height:1.8}
-    .foot{flex:0 0 auto;margin-top:12px;font-size:10px}
+    .letter p{font-size:15px;line-height:1.8;color:#1e3a36}
+    .foot{flex:0 0 auto;margin-top:12px;font-size:10px;color:#a89b86}
   }
   @media(prefers-reduced-motion:reduce){
     *,*::before,*::after{animation:none!important;transition:none!important}
@@ -265,11 +287,11 @@
   <header class="head">
     <div class="eyebrow">Merry Christmas</div>
     <h1>圣诞快乐</h1>
+    <div class="hint" id="hint">点一点看看</div>
   </header>
 
   <section class="scene" aria-label="飞鼠与奶蛙圣诞树">
     <div class="warmth-layer" aria-hidden="true"></div>
-    <div class="hint" id="hint">点一点看看</div>
     <div class="trees">
       <div class="slot" id="slot-momonga" role="button" tabindex="0" aria-label="飞鼠圣诞树，点开看看它想说什么">
         <div class="aura" aria-hidden="true"></div>
@@ -344,8 +366,10 @@
         f.y += f.sp * dt;
         const x = f.x + Math.sin(t * .6 + f.sw) * cfg.sway + px * cfg.parallax;
         if (f.y > h + 6){ f.y = -6; f.x = rnd(f.x + t) * w; }
-        ctx.globalAlpha = f.a;
-        ctx.fillStyle = cfg.warm && f.r > (cfg.r0 + cfg.r1) / 2 ? "#ffe9c2" : "#f4fbff";
+        ctx.globalAlpha = f.a * (sparkScale < 1 ? .52 : 1);
+        ctx.fillStyle = sparkScale < 1
+          ? (f.r > (cfg.r0 + cfg.r1) / 2 ? "#c3d2ce" : "#d8e2de")
+          : (cfg.warm && f.r > (cfg.r0 + cfg.r1) / 2 ? "#ffe9c2" : "#f4fbff");
         ctx.beginPath(); ctx.arc(x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
       }
       ctx.globalAlpha = 1;
@@ -369,11 +393,11 @@
   const touchedTrees = new Set();
   let nightLit = false, restoreTimer = 0, resetTimer = 0;
   // 手机端星火更小更柔，避免小屏上过亮抢戏
-  let sparkScale = innerWidth <= 680 ? .56 : 1;
+  let sparkScale = innerWidth <= 680 ? .28 : 1;
   function addSpark(x, y, delay = 0){
     sparks.push({
       x, y, r:(2 + Math.random() * 1.6) * sparkScale,
-      vy:(.24 + Math.random() * .3) * sparkScale,
+      vy:(.24 + Math.random() * .3) * (sparkScale < 1 ? .7 : 1),
       life:-delay, max:(110 + Math.random() * 60) * (sparkScale < 1 ? .85 : 1),
       sw:Math.random() * Math.PI * 2
     });
@@ -398,13 +422,13 @@
   }
   function dismissHint(){ hintEl.classList.add("gone"); }
   function touchTree(slot){
-    dismissHint();
     if (document.body.classList.contains("restoring")) resetNight();
     slot.classList.add("on");
     touchedTrees.add(slot.id);
     if (!reduce) sparkOverTree(slot, 6, 14);
     if (touchedTrees.size === 2 && !nightLit){
       nightLit = true;
+      dismissHint();
       warmthLayer.style.opacity = ".95";
       warmthPage.classList.add("on");
       if (!reduce){
@@ -432,8 +456,9 @@
     const ctx = sparkCtx;
     ctx.clearRect(0, 0, innerWidth, innerHeight);
     ctx.save();
-    ctx.globalCompositeOperation = "lighter";
-    const gain = sparkScale < 1 ? .52 : 1;
+    const isMobile = sparkScale < 1;
+    ctx.globalCompositeOperation = isMobile ? "source-over" : "lighter";
+    const gain = isMobile ? .85 : 1;
     for (let i = sparks.length - 1; i >= 0; i--){
       const s = sparks[i];
       s.life += dt;
@@ -444,20 +469,25 @@
       if (p >= 1){ sparks.splice(i, 1); continue; }
       // 亮得快、退得慢，主体阶段保持高亮
       const a = Math.min(p * 7, 1) * Math.pow(1 - p, 1.25) * gain;
-      const halo = s.r * (sparkScale < 1 ? 6 : 8);
+      const halo = s.r * (isMobile ? 5 : 8);
       const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, halo);
-      g.addColorStop(0, "rgba(255,244,206," + (a * .7).toFixed(3) + ")");
-      g.addColorStop(.25, "rgba(255,206,126," + (a * .24).toFixed(3) + ")");
-      g.addColorStop(1, "rgba(255,176,86,0)");
+      if (isMobile){
+        g.addColorStop(0, "rgba(201,154,78," + (a * .38).toFixed(3) + ")");
+        g.addColorStop(1, "rgba(201,154,78,0)");
+      } else {
+        g.addColorStop(0, "rgba(255,244,206," + (a * .7).toFixed(3) + ")");
+        g.addColorStop(.25, "rgba(255,206,126," + (a * .24).toFixed(3) + ")");
+        g.addColorStop(1, "rgba(255,176,86,0)");
+      }
       ctx.globalAlpha = 1;
       ctx.fillStyle = g;
       ctx.beginPath(); ctx.arc(s.x, s.y, halo, 0, Math.PI * 2); ctx.fill();
       ctx.globalAlpha = a;
-      ctx.fillStyle = "#fffdf2";
+      ctx.fillStyle = isMobile ? "#c99a4e" : "#fffdf2";
       ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
       if (a > .4){
-        ctx.globalAlpha = a * .55;
-        ctx.strokeStyle = "#ffe6b0"; ctx.lineWidth = .7;
+        ctx.globalAlpha = a * (isMobile ? .35 : .55);
+        ctx.strokeStyle = isMobile ? "#c99a4e" : "#ffe6b0"; ctx.lineWidth = .7;
         const L = s.r * 3;
         ctx.beginPath();
         ctx.moveTo(s.x - L, s.y); ctx.lineTo(s.x + L, s.y);
@@ -468,7 +498,6 @@
     ctx.restore();
   }
   document.addEventListener("click", e => {
-    dismissHint();
     if (reduce) return;
     addSpark(e.clientX, e.clientY);
   });
@@ -476,7 +505,7 @@
   let px = 0, py = 0, tx = 0, ty = 0, raf = 0, last = 0, elapsed = 0;
   function resize(){
     far.resize(); near.resize();
-    sparkScale = innerWidth <= 680 ? .56 : 1;
+    sparkScale = innerWidth <= 680 ? .28 : 1;
     const dpr = Math.min(devicePixelRatio || 1, 2);
     sparkCanvas.width = Math.round(innerWidth * dpr);
     sparkCanvas.height = Math.round(innerHeight * dpr);
