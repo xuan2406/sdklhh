@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#faf8f3">
+<meta name="theme-color" content="#030d12">
 <title>圣诞快乐</title>
 <style>
   :root{
@@ -46,6 +46,8 @@
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
   #snow-bg{position:fixed;inset:0;z-index:1;pointer-events:none}
+  /* 手机端白色顶栏过渡：让顶部白自然融进雪夜，不做硬切 */
+  .top-blend{display:none}
   #sparks{position:fixed;inset:0;z-index:5;pointer-events:none}
   .page{position:relative;width:min(1060px,100%)}
 
@@ -221,21 +223,32 @@
     animation:appear .8s var(--ease) .44s backwards;
   }
 
-  /* 手机端：暖白信笺配色 + 一屏放完，与白色浏览器顶栏自然衔接 */
+  /* 手机端：保留暗夜雪夜，一屏放完；白色顶栏经雪雾渐隐自然接入夜色 */
   @media(max-width:680px){
-    :root{
-      --cream:#1e3a36; --gold:#b48a4c; --gold-dim:rgba(180,138,76,.34);
-    }
     html,body{height:100%;overflow:hidden}
     body{
       padding:0;display:flex;align-items:center;justify-content:center;
-      background:#faf8f3;
+      background:linear-gradient(180deg,#06161c 0%,#071a20 52%,#0c292b 100%);
     }
-    body::before{background:none}
-    body::after{opacity:.016}
-    .warmth-page{display:none}
+    /* 顶部白 → 雪雾 → 夜色：起始纯白与强制白顶栏同色，向下渐隐 */
+    .top-blend{
+      display:block;position:fixed;top:0;left:0;right:0;height:96px;z-index:2;pointer-events:none;
+      background:linear-gradient(180deg,
+        #ffffff 0%,
+        rgba(255,255,255,.94) 20%,
+        rgba(209,229,228,.42) 48%,
+        rgba(6,22,28,0) 100%);
+    }
+    /* 去掉两侧椭圆漫射，只留顶部一缕极淡暖雾，避免黄绿浑浊 */
+    body::before{
+      background:radial-gradient(420px 240px at 50% 6%,rgba(255,240,214,.07),transparent 72%);
+    }
+    body::after{opacity:.028}
+    .warmth-page{
+      background:radial-gradient(480px 340px at 50% 28%,rgba(255,210,144,.12),transparent 74%);
+    }
     .page{
-      height:100svh;width:100%;padding:12px 14px 10px;
+      height:100svh;width:100%;padding:66px 14px 10px;
       display:flex;flex-direction:column;justify-content:center;
     }
     .head{margin-bottom:10px;flex:0 0 auto}
@@ -244,25 +257,27 @@
     h1{font-size:clamp(28px,8vw,38px);margin:8px 0 0}
     .scene{
       flex:1 1 auto;height:auto;min-height:0;border-radius:18px;
-      background:#fffdf8;
-      border:1px solid rgba(180,138,76,.2);
-      box-shadow:0 8px 26px rgba(30,58,54,.045);
+      background:linear-gradient(180deg,#05141a 0%,#092026 62%,#0d2c2c 100%);
+      border:1px solid rgba(232,196,122,.18);
+      box-shadow:0 14px 36px rgba(0,0,0,.28),0 1px 0 rgba(255,255,255,.04) inset;
     }
-    .scene::before{background:linear-gradient(180deg,rgba(255,253,248,0),rgba(228,238,234,.42))}
-    .scene::after{background:linear-gradient(90deg,transparent,rgba(180,138,76,.22),transparent)}
+    .scene::before{background:linear-gradient(180deg,rgba(220,240,238,0),rgba(220,240,238,.06))}
+    .scene::after{background:linear-gradient(90deg,transparent,rgba(255,240,210,.22),transparent)}
     .warmth-layer{
-      background:radial-gradient(480px 380px at 50% 42%,rgba(255,214,146,.22),transparent 72%);
+      background:radial-gradient(340px 280px at 50% 38%,rgba(255,216,152,.28),transparent 72%);
     }
     .trees{inset:0 0 44px 0;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);row-gap:22px}
-    .slot img{height:84%;max-width:86%;filter:drop-shadow(0 8px 14px rgba(30,58,54,.09))}
+    .slot img{height:84%;max-width:86%}
     .slot:nth-child(2) img{height:83%}
-    .aura{display:none}
-    .caption{bottom:-18px;font-size:11px;letter-spacing:.08em;color:#8c6d3f}
+    /* 脚下柔光收小收淡，只在点亮时出现，不做常驻大椭圆光斑 */
+    .aura{width:min(64%,220px);height:52px;bottom:26px;opacity:0}
+    .slot:hover .aura,.slot:focus-visible .aura{opacity:.45}
+    .slot.on .aura{opacity:.85;transform:translateX(-50%) scale(1.08)}
+    .caption{bottom:-18px;font-size:11px;letter-spacing:.08em}
     .bubble{
-      font-size:12px;padding:6px 14px;color:#1e3a36;
-      background:rgba(255,253,248,.94);
-      border-color:rgba(180,138,76,.36);
-      box-shadow:0 6px 20px rgba(30,58,54,.08);
+      font-size:13px;padding:7px 16px;
+      background:rgba(255,248,235,.14);
+      border-color:rgba(232,196,122,.44);
     }
     #slot-momonga .bubble,#slot-frog .bubble{top:0}
     .hint{font-size:11px;letter-spacing:.16em;margin-top:6px}
@@ -270,8 +285,8 @@
     .slot:focus-visible::before{inset:8px 12px 4px;border-radius:14px}
     .letter{flex:0 0 auto}
     .letter::before{margin:14px auto 8px}
-    .letter p{font-size:15px;line-height:1.8;color:#1e3a36}
-    .foot{flex:0 0 auto;margin-top:12px;font-size:10px;color:#a89b86}
+    .letter p{font-size:15px;line-height:1.8}
+    .foot{flex:0 0 auto;margin-top:12px;font-size:10px}
   }
   @media(prefers-reduced-motion:reduce){
     *,*::before,*::after{animation:none!important;transition:none!important}
@@ -280,6 +295,7 @@
 </head>
 <body>
 <div class="warmth-page" aria-hidden="true"></div>
+<div class="top-blend" aria-hidden="true"></div>
 <canvas id="snow-bg" aria-hidden="true"></canvas>
 <canvas id="sparks" aria-hidden="true"></canvas>
 
@@ -366,10 +382,8 @@
         f.y += f.sp * dt;
         const x = f.x + Math.sin(t * .6 + f.sw) * cfg.sway + px * cfg.parallax;
         if (f.y > h + 6){ f.y = -6; f.x = rnd(f.x + t) * w; }
-        ctx.globalAlpha = f.a * (sparkScale < 1 ? .52 : 1);
-        ctx.fillStyle = sparkScale < 1
-          ? (f.r > (cfg.r0 + cfg.r1) / 2 ? "#c3d2ce" : "#d8e2de")
-          : (cfg.warm && f.r > (cfg.r0 + cfg.r1) / 2 ? "#ffe9c2" : "#f4fbff");
+        ctx.globalAlpha = f.a * (sparkScale < 1 ? .72 : 1);
+        ctx.fillStyle = cfg.warm && f.r > (cfg.r0 + cfg.r1) / 2 ? "#ffe9c2" : "#f4fbff";
         ctx.beginPath(); ctx.arc(x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
       }
       ctx.globalAlpha = 1;
@@ -457,8 +471,8 @@
     ctx.clearRect(0, 0, innerWidth, innerHeight);
     ctx.save();
     const isMobile = sparkScale < 1;
-    ctx.globalCompositeOperation = isMobile ? "source-over" : "lighter";
-    const gain = isMobile ? .85 : 1;
+    ctx.globalCompositeOperation = "lighter";
+    const gain = isMobile ? .62 : 1;
     for (let i = sparks.length - 1; i >= 0; i--){
       const s = sparks[i];
       s.life += dt;
@@ -469,25 +483,20 @@
       if (p >= 1){ sparks.splice(i, 1); continue; }
       // 亮得快、退得慢，主体阶段保持高亮
       const a = Math.min(p * 7, 1) * Math.pow(1 - p, 1.25) * gain;
-      const halo = s.r * (isMobile ? 5 : 8);
+      const halo = s.r * (isMobile ? 6 : 8);
       const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, halo);
-      if (isMobile){
-        g.addColorStop(0, "rgba(201,154,78," + (a * .38).toFixed(3) + ")");
-        g.addColorStop(1, "rgba(201,154,78,0)");
-      } else {
-        g.addColorStop(0, "rgba(255,244,206," + (a * .7).toFixed(3) + ")");
-        g.addColorStop(.25, "rgba(255,206,126," + (a * .24).toFixed(3) + ")");
-        g.addColorStop(1, "rgba(255,176,86,0)");
-      }
+      g.addColorStop(0, "rgba(255,244,206," + (a * .7).toFixed(3) + ")");
+      g.addColorStop(.25, "rgba(255,206,126," + (a * .24).toFixed(3) + ")");
+      g.addColorStop(1, "rgba(255,176,86,0)");
       ctx.globalAlpha = 1;
       ctx.fillStyle = g;
       ctx.beginPath(); ctx.arc(s.x, s.y, halo, 0, Math.PI * 2); ctx.fill();
       ctx.globalAlpha = a;
-      ctx.fillStyle = isMobile ? "#c99a4e" : "#fffdf2";
+      ctx.fillStyle = "#fffdf2";
       ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
       if (a > .4){
-        ctx.globalAlpha = a * (isMobile ? .35 : .55);
-        ctx.strokeStyle = isMobile ? "#c99a4e" : "#ffe6b0"; ctx.lineWidth = .7;
+        ctx.globalAlpha = a * .55;
+        ctx.strokeStyle = "#ffe6b0"; ctx.lineWidth = .7;
         const L = s.r * 3;
         ctx.beginPath();
         ctx.moveTo(s.x - L, s.y); ctx.lineTo(s.x + L, s.y);
