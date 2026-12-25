@@ -204,9 +204,13 @@
   #slot-momonga .bubble{top:44px}
   #slot-frog .bubble{top:62px}
 
+  /* 最后一句收尾文案：等雪夜彻底点亮后再缓缓淡入，熄灭时一同隐去 */
   .letter{
     max-width:800px;margin:0 auto;padding:0 14px;text-align:center;
+    opacity:0;transition:opacity 1.2s var(--ease);
   }
+  .letter.show{opacity:1}
+  body.restoring .letter{transition-duration:2.4s}
   .letter::before{
     content:"";display:block;width:40px;height:1px;margin:38px auto 28px;
     background:linear-gradient(90deg,transparent,var(--gold-dim),transparent);
@@ -425,9 +429,10 @@
   }
   const warmthLayer = sceneEl.querySelector(".warmth-layer");
   const warmthPage = document.querySelector(".warmth-page");
+  const letterEl = document.querySelector(".letter");
   const sparks = [];
   const touchedTrees = new Set();
-  let nightLit = false, restoreTimer = 0, resetTimer = 0;
+  let nightLit = false, restoreTimer = 0, resetTimer = 0, letterTimer = 0;
   // 手机端星火更小更柔，避免小屏上过亮抢戏
   let sparkScale = innerWidth <= 680 ? .28 : 1;
   function addSpark(x, y, delay = 0){
@@ -449,10 +454,11 @@
     }
   }
   function resetNight(){
-    clearTimeout(restoreTimer); clearTimeout(resetTimer);
+    clearTimeout(restoreTimer); clearTimeout(resetTimer); clearTimeout(letterTimer);
     document.body.classList.remove("restoring");
     warmthLayer.style.opacity = "0";
     warmthPage.classList.remove("on");
+    letterEl.classList.remove("show");
     document.querySelectorAll(".slot.on").forEach(s => s.classList.remove("on"));
     touchedTrees.clear(); nightLit = false;
   }
@@ -475,11 +481,14 @@
                    Math.floor(Math.random() * 40));
         }
       }
+      // 暖光 1.4s 过渡到位（彻底点亮）后，最后一句文案才缓缓淡入
+      letterTimer = setTimeout(() => letterEl.classList.add("show"), 1400);
       // 先留亮一会儿，再用 5.5s 慢慢退回暗夜
       restoreTimer = setTimeout(() => {
         document.body.classList.add("restoring");
         warmthLayer.style.opacity = "0";
         warmthPage.classList.remove("on");
+        letterEl.classList.remove("show");
         document.querySelectorAll(".slot.on").forEach(s => s.classList.remove("on"));
         resetTimer = setTimeout(() => {
           document.body.classList.remove("restoring");
